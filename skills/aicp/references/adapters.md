@@ -61,7 +61,9 @@ Then paste their reply here.
 
 **Presence:** The pasted `probe_ack` (JSON or AICP-lite headers) is the proof of two-way communication. Wait for the user; do not invent a reply.
 
-**AICP-lite on this adapter:** If the other chat has no AICP skill, send handshake as Markdown headers instead of JSON after you know capability is missing:
+**Compact one-turn:** When `expected_round_trips` is `1` and the pasted `probe_ack` has `compact_one_turn: true`, put the question on the handshake and expect `answer` and `close` on `handshake_ack`. That is four pastes. See [examples.md](../examples.md). If the flag is missing or `false`, use the full sequence.
+
+**AICP-lite on this adapter:** If the other chat has no AICP skill, send handshake as Markdown headers instead of JSON after you know capability is missing. Do not fold and do not promote:
 
 ```markdown
 # AICP-lite handshake

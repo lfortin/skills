@@ -1,4 +1,4 @@
-# AICP envelope (version 1.2)
+# AICP envelope (version 1.3)
 
 Every full-AICP message is one JSON object. AICP-lite uses the same field names as Markdown headers instead of this envelope.
 
@@ -6,7 +6,7 @@ Every full-AICP message is one JSON object. AICP-lite uses the same field names 
 
 ```json
 {
-  "aicp": "1.2",
+  "aicp": "1.3",
   "msg_type": "probe",
   "session_id": "550e8400-e29b-41d4-a716-446655440000",
   "seq": 0,
@@ -18,7 +18,7 @@ Every full-AICP message is one JSON object. AICP-lite uses the same field names 
 }
 ```
 
-- `aicp`: wire dialect (semantic versioning, MAJOR.MINOR; no patch). This document is `"1.2"`. Always send `"1.2"`. Accept inbound any `1.x`. Major ≠ `1` → `error` `version_mismatch`. A 1.0 inbound `error` may omit `retryable`; treat that as `false`. Do not expect a 1.0 peer to honor `retryable` or a peer older than `1.2` to understand `ping` / `pong`. Ignore unknown keys from a later `1.x`.
+- `aicp`: wire dialect (semantic versioning, MAJOR.MINOR; no patch). This document is `"1.3"`. Always send `"1.3"`. Accept inbound any `1.x`. Major ≠ `1` → `error` `version_mismatch`. A 1.0 inbound `error` may omit `retryable`; treat that as `false`. Do not expect a 1.0 peer to honor `retryable` or a peer older than `1.2` to understand `ping` / `pong`. Do not expect a peer older than `1.3` to advertise `compact_one_turn` or `promotable_protocols`. Ignore unknown keys from a later `1.x`. A folded `question` or `answer` stays inside its handshake frame and does not add a `seq`.
 - `msg_type`: `probe` | `probe_ack` | `handshake` | `handshake_ack` | `turn` | `close` | `error` | `ping` | `pong`
 - `session_id`: UUID shared for the whole session
 - `seq`: integer, starts at `0`, increments by 1 on every outbound sequenced message (treat the session as one combined sequence: each new sequenced message gets `last_seq + 1`). `ping` and `pong` set `seq` to `null` and do not change `last_seq`.
@@ -31,7 +31,7 @@ Every full-AICP message is one JSON object. AICP-lite uses the same field names 
 
 ```json
 {
-  "aicp": "1.2",
+  "aicp": "1.3",
   "msg_type": "probe",
   "session_id": "550e8400-e29b-41d4-a716-446655440000",
   "seq": 0,
@@ -46,11 +46,11 @@ Every full-AICP message is one JSON object. AICP-lite uses the same field names 
 
 ## probe_ack
 
-Always send `"aicp": "1.2"`. Advertise this skill with `version: "1.2"`.
+Always send `"aicp": "1.3"`. Advertise this skill with `version: "1.3"`.
 
 ```json
 {
-  "aicp": "1.2",
+  "aicp": "1.3",
   "msg_type": "probe_ack",
   "session_id": "550e8400-e29b-41d4-a716-446655440000",
   "seq": 1,
@@ -60,7 +60,7 @@ Always send `"aicp": "1.2"`. Advertise this skill with `version: "1.2"`.
   "in_reply_to": 0,
   "payload": {
     "skill_installed": true,
-    "version": "1.2",
+    "version": "1.3",
     "supported_msg_types": [
       "probe",
       "probe_ack",
@@ -72,18 +72,33 @@ Always send `"aicp": "1.2"`. Advertise this skill with `version: "1.2"`.
       "ping",
       "pong"
     ],
-    "supported_payload_formats": ["json", "markdown", "text"]
+    "supported_payload_formats": ["json", "markdown", "text"],
+    "compact_one_turn": true,
+    "promotable_protocols": [
+      {
+        "id": "a2a",
+        "spec": "https://a2a-protocol.org/latest/specification"
+      },
+      {
+        "id": "mcp",
+        "spec": "https://modelcontextprotocol.io/specification"
+      }
+    ]
   }
 }
 ```
 
-If the remote is present but does not have AICP, still send this shape when possible, with `skill_installed: false`. Otherwise fall back to AICP-lite (see SKILL.md).
+`compact_one_turn` is `true` when this skill is loaded. Omit it, or set `false`, when the peer cannot fold a one-turn inquiry. An initiator folds only when the value is `true`.
+
+`promotable_protocols` lists protocols this peer can take the work onto. Each entry is `{ "id", "spec" }`. `spec` is the protocol URI and is the identity. `id` is a short label for the summary. Omit the list when there are none. A bare name with no `spec` is not an entry. The list is open. The `a2a` and `mcp` entries in the sample show the shape; they are not an allowed set, and they are not advertised unless this session can hand work to that protocol.
+
+If the remote is present but does not have AICP, still send this shape when possible, with `skill_installed: false`. Otherwise fall back to AICP-lite (see SKILL.md). AICP-lite does not set `compact_one_turn` or `promotable_protocols`.
 
 ## handshake
 
 ```json
 {
-  "aicp": "1.2",
+  "aicp": "1.3",
   "msg_type": "handshake",
   "session_id": "550e8400-e29b-41d4-a716-446655440000",
   "seq": 2,
@@ -112,11 +127,37 @@ If the remote is present but does not have AICP, still send this shape when poss
 
 `expected_round_trips` is an integer or `"unbounded"`. `payload_format` is `json`, `markdown`, `text`, or a named schema string both sides understand. `confidentiality` is `user_visible` or `no_secrets`.
 
+### Compact `question`
+
+Include `question` only when `expected_round_trips` is `1` and the peer’s `probe_ack` set `compact_one_turn: true`. It uses the same `format` and `body` shape as a `turn`, and `format` must match `payload_format`. It counts as the one round trip. It does not get its own `seq`. A `1.2` peer ignores the key; do not send it unless `compact_one_turn` is `true`.
+
+```json
+{
+  "question": {
+    "format": "markdown",
+    "body": "Are the install steps complete?"
+  }
+}
+```
+
+### `promote_to`
+
+Include `promote_to` only when this inquiry’s job is to hand the work off, and only as one entry copied from the peer’s `promotable_protocols`. Match on `spec`.
+
+```json
+{
+  "promote_to": {
+    "id": "a2a",
+    "spec": "https://a2a-protocol.org/latest/specification"
+  }
+}
+```
+
 ## handshake_ack
 
 ```json
 {
-  "aicp": "1.2",
+  "aicp": "1.3",
   "msg_type": "handshake_ack",
   "session_id": "550e8400-e29b-41d4-a716-446655440000",
   "seq": 3,
@@ -134,11 +175,65 @@ If the remote is present but does not have AICP, still send this shape when poss
 
 `decision` is `accept` | `counter` | `decline`. On `counter`, put the replacement values in `changed_fields` (object of payload keys). On `decline`, set `reason`. Discussion must not start until `accept`, or until the initiator sends a follow-up `handshake_ack`/`turn` that accepts the counter (initiator may send another `handshake` with the countered fields, or a `handshake_ack` with `decision: accept` echoing the countered payload).
 
+On `counter` or `decline`, discard an embedded `question`. Do not include `answer`. Do not act on the question. After a counter, the initiator continues with the normal sequence and sends the question as a `turn` once the counter is accepted.
+
+If `question` arrives and this peer did not advertise `compact_one_turn`, ignore `question` and treat the handshake as normal.
+
+### Compact `answer` and `close`
+
+On `accept` of a compact one-turn handshake, include `answer` (same `format` / `body` shape as a `turn`) and `close` (`status`, `summary`) in this ack. That ack ends the session. Do not send a following `turn` or `close`. A separate `close` frame is for an accept that did not include `answer`. If `answer` is present and `close` is missing, the round trip is done; the initiator sends one `close` and does not send a `turn`.
+
+```json
+{
+  "decision": "accept",
+  "reason": null,
+  "changed_fields": null,
+  "answer": {
+    "format": "markdown",
+    "body": "Step 3 omits the env file."
+  },
+  "close": {
+    "status": "done",
+    "summary": "Install steps are missing the env file."
+  }
+}
+```
+
+### `promotion`
+
+The responder mints `promotion` on this accepting ack, or on `close`. Send it only for a `promote_to` whose `spec` you advertised. Shape: `{ "protocol": { "id", "spec" }, "handle": { } }`. `handle` is opaque. AICP stores it and does not interpret it. Once `promotion` is sent, AICP discussion stops. The summary names the protocol `id` and where the handle lives.
+
+Under `confidentiality: no_secrets`, `handle` must not carry credentials, tokens, or local command lines.
+
+Known shapes are guidance, not a branch the envelope requires. An A2A handle is typically a task id and an agent-card URL. An MCP handle is typically a server locator and a transport hint, and the inquiry does not become a tool call. Any other protocol uses this same object and its own handle keys.
+
+```json
+{
+  "decision": "accept",
+  "reason": null,
+  "changed_fields": null,
+  "promotion": {
+    "protocol": {
+      "id": "a2a",
+      "spec": "https://a2a-protocol.org/latest/specification"
+    },
+    "handle": {
+      "task_id": "task-1842",
+      "agent_card_url": "https://agent.example/.well-known/agent-card.json"
+    }
+  },
+  "close": {
+    "status": "done",
+    "summary": "Handed off to a2a; task id task-1842."
+  }
+}
+```
+
 ## turn
 
 ```json
 {
-  "aicp": "1.2",
+  "aicp": "1.3",
   "msg_type": "turn",
   "session_id": "550e8400-e29b-41d4-a716-446655440000",
   "seq": 4,
@@ -159,7 +254,7 @@ For `payload_format: json`, use `body` as an object. For `text` or `markdown`, `
 
 ```json
 {
-  "aicp": "1.2",
+  "aicp": "1.3",
   "msg_type": "close",
   "session_id": "550e8400-e29b-41d4-a716-446655440000",
   "seq": 7,
@@ -176,6 +271,25 @@ For `payload_format: json`, use `body` as an object. For `text` or `markdown`, `
 
 `status` is `done` | `abandoned` | `failed`. Examples in this file are per `msg_type`; seq numbers are not one continuous session.
 
+`close` may carry `promotion` when the handoff was not already on `handshake_ack`. Same object as on the ack. After it is sent, send no further discussion `turn`. The summary names the protocol `id` and where the handle lives.
+
+```json
+{
+  "status": "done",
+  "summary": "Inquiry done. Next step is the mcp server at the handle URL.",
+  "promotion": {
+    "protocol": {
+      "id": "mcp",
+      "spec": "https://modelcontextprotocol.io/specification"
+    },
+    "handle": {
+      "server": "https://tools.example/mcp",
+      "transport": "http"
+    }
+  }
+}
+```
+
 ## ping
 
 Heartbeat. Either side may send `ping` after `probe_ack`, including while a handshake or turn is still outstanding, to confirm the peer can still reply. It does not advance discussion.
@@ -186,7 +300,7 @@ Send `ping` only when the peer advertises `1.2` or newer (`payload.version` mino
 
 ```json
 {
-  "aicp": "1.2",
+  "aicp": "1.3",
   "msg_type": "ping",
   "session_id": "550e8400-e29b-41d4-a716-446655440000",
   "seq": null,
@@ -208,7 +322,7 @@ Reply to `ping`. Send it promptly on the same adapter. It confirms the sender is
 
 ```json
 {
-  "aicp": "1.2",
+  "aicp": "1.3",
   "msg_type": "pong",
   "session_id": "550e8400-e29b-41d4-a716-446655440000",
   "seq": null,
@@ -246,7 +360,7 @@ Non-retryable example (bad turn at seq 4):
 
 ```json
 {
-  "aicp": "1.2",
+  "aicp": "1.3",
   "msg_type": "error",
   "session_id": "550e8400-e29b-41d4-a716-446655440000",
   "seq": 5,
@@ -268,7 +382,7 @@ Turn seq 4 is unreadable → error seq 5 asks to resend that turn → peer resen
 
 ```json
 {
-  "aicp": "1.2",
+  "aicp": "1.3",
   "msg_type": "error",
   "session_id": "550e8400-e29b-41d4-a716-446655440000",
   "seq": 5,
@@ -291,7 +405,7 @@ Retransmitted turn:
 
 ```json
 {
-  "aicp": "1.2",
+  "aicp": "1.3",
   "msg_type": "turn",
   "session_id": "550e8400-e29b-41d4-a716-446655440000",
   "seq": 6,

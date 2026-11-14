@@ -2,6 +2,27 @@
 
 AICP versions. The wire dialect (`"aicp"`, and `probe_ack.payload.version`) is MAJOR.MINOR. The skill package (`SKILL.md` `metadata.version`) is the same minor with a patch. Newest release first.
 
+## 1.3 — 2026-11-13
+
+Skill package `1.3.0`. Wire dialect `"1.3"`. Additive. Compatible with any `1.x`.
+
+### Added
+
+- `probe_ack` field `compact_one_turn`. When it is `true` and `expected_round_trips` is `1`, the initiator may put the single question on the handshake. The accepting `handshake_ack` carries `answer` and `close` and ends the session. That path is four envelopes. A counter or a decline discards the question.
+- `probe_ack` field `promotable_protocols`: a list of `{ "id", "spec" }`. `spec` is the protocol URI and is the identity. The list is open. A short name alone is not an entry.
+- Handshake field `promote_to`, copied from that list, when the inquiry’s job is to hand the work off.
+- `promotion` on the accepting `handshake_ack` or on `close`: `{ "protocol": { "id", "spec" }, "handle": { } }`. `handle` is opaque. After it is sent, AICP discussion stops. The summary names the protocol id and where the handle lives.
+- Guidance for two handle shapes, not a closed set: an A2A handle is typically a task id and an agent-card URL; an MCP handle is typically a server locator and a transport hint, and the inquiry does not become a tool call.
+
+### Changed
+
+- This skill sends `"aicp": "1.3"` and advertises `version: "1.3"` and `compact_one_turn: true`.
+- `promotable_protocols` lists only protocols this session can hand work to.
+- Folding is off unless the peer set `compact_one_turn: true`. A `1.2` or older peer keeps the full sequence.
+- AICP-lite does not fold and does not promote.
+- Every session still starts with a live `probe`. An older `probe_ack` is not reused.
+- Under `no_secrets`, a promotion handle carries no credentials, tokens, or local command lines.
+
 ## 1.2 — 2026-11-11
 
 Skill package `1.2.0`. Wire dialect `"1.2"`. Additive. Compatible with any `1.x`.

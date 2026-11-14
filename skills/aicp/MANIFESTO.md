@@ -23,6 +23,8 @@ Google’s Agent2Agent protocol (A2A) is one such protocol: agent cards, tasks, 
 
 Presence proves a peer. Capability tells the initiator what that peer can use. If both agents can run A2A, or another named protocol the user wants, the session has done its work: the two sides know an upgrade is possible, and they can move the real task onto that protocol. If only one side can, or neither can, they still have a shared, bounded way to inquire, answer, and close.
 
+The capability reply can name each next protocol by its specification. The close can carry the handle that protocol needs. AICP records that handoff in a summary a person can read. It does not speak the other protocol, and it does not keep the task once the handle has been passed.
+
 The skill stays basic so this question can be asked of a nested agent, of a peer that only shares a directory, or of a chat a person relays by hand. The same discovery runs on all three transports.
 
 ## When the remote has no skill
