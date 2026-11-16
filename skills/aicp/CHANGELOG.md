@@ -2,6 +2,16 @@
 
 AICP versions. The wire dialect (`"aicp"`, and `probe_ack.payload.version`) is MAJOR.MINOR. The skill package (`SKILL.md` `metadata.version`) is the same minor with a patch. Newest release first.
 
+## 1.3.1 — 2026-11-15
+
+Skill package `1.3.1`. Wire dialect stays `"1.3"`.
+
+### Changed
+
+- The `a2a` and `mcp` entries on the sample `probe_ack` are sample data. They show the `promotable_protocols` shape. A live ack lists a protocol only when this session can hand work to it.
+- An accepting `handshake_ack` that carries both `answer` and `close` ends the session. If `answer` arrives without `close`, send one `close` and no `turn`.
+- In the compact human-as-relay example, the folded handshake is the second block the user pastes across. The exchange is still four envelopes.
+
 ## 1.3 — 2026-11-13
 
 Skill package `1.3.0`. Wire dialect `"1.3"`. Additive. Compatible with any `1.x`.

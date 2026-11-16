@@ -30,7 +30,7 @@ User: “Paste this to the other chat and bring back one answer: is the install 
 
 1. Adapter: human-as-relay. Show a fenced `probe` with `"aicp": "1.3"`. Wait for the pasted `probe_ack`.
 2. `probe_ack` has `compact_one_turn: true` and `version` minor ≥ `3`.
-3. Show one `handshake` with `expected_round_trips`: `1` and `question` set to the install question. That is the third paste.
+3. Show one `handshake` with `expected_round_trips`: `1` and `question` set to the install question. That is the second block the user pastes to the other chat.
 4. The pasted `handshake_ack` is `accept`, with `answer` and `close`. Show the user the summary. Do not ask for another paste.
 
 That is four envelopes. A missing `compact_one_turn` flag means the full sequence instead.

@@ -48,6 +48,8 @@ Every full-AICP message is one JSON object. AICP-lite uses the same field names 
 
 Always send `"aicp": "1.3"`. Advertise this skill with `version: "1.3"`.
 
+The `promotable_protocols` array in the sample below is sample data. It shows the entry shape. Do not copy `a2a` or `mcp` into a live `probe_ack` unless this session can hand work to that protocol. Omit the list when there are none.
+
 ```json
 {
   "aicp": "1.3",
@@ -90,7 +92,7 @@ Always send `"aicp": "1.3"`. Advertise this skill with `version: "1.3"`.
 
 `compact_one_turn` is `true` when this skill is loaded. Omit it, or set `false`, when the peer cannot fold a one-turn inquiry. An initiator folds only when the value is `true`.
 
-`promotable_protocols` lists protocols this peer can take the work onto. Each entry is `{ "id", "spec" }`. `spec` is the protocol URI and is the identity. `id` is a short label for the summary. Omit the list when there are none. A bare name with no `spec` is not an entry. The list is open. The `a2a` and `mcp` entries in the sample show the shape; they are not an allowed set, and they are not advertised unless this session can hand work to that protocol.
+`promotable_protocols` lists protocols this peer can take the work onto. Each entry is `{ "id", "spec" }`. `spec` is the protocol URI and is the identity. `id` is a short label for the summary. A bare name with no `spec` is not an entry. The list is open. The `a2a` and `mcp` entries above are samples of that shape, not an allowed set and not this skill’s advertisement.
 
 If the remote is present but does not have AICP, still send this shape when possible, with `skill_installed: false`. Otherwise fall back to AICP-lite (see SKILL.md). AICP-lite does not set `compact_one_turn` or `promotable_protocols`.
 
@@ -181,7 +183,7 @@ If `question` arrives and this peer did not advertise `compact_one_turn`, ignore
 
 ### Compact `answer` and `close`
 
-On `accept` of a compact one-turn handshake, include `answer` (same `format` / `body` shape as a `turn`) and `close` (`status`, `summary`) in this ack. That ack ends the session. Do not send a following `turn` or `close`. A separate `close` frame is for an accept that did not include `answer`. If `answer` is present and `close` is missing, the round trip is done; the initiator sends one `close` and does not send a `turn`.
+On `accept` of a compact one-turn handshake, include `answer` (same `format` / `body` shape as a `turn`) and `close` (`status`, `summary`) in this ack. When both are present, that ack ends the session. Do not send a following `turn` or `close`. If `answer` is present and `close` is missing, the round trip is done; the initiator sends one `close` and does not send a `turn`.
 
 ```json
 {
