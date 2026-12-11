@@ -10,6 +10,20 @@ The name evokes SDD and sod houses: anchor the ground, then build upward. The sa
 
 Version 0.9.0. Released under the [MIT License](https://opensource.org/license/mit).
 
+## Getting started
+
+Install soddy into the current project with the [Skills CLI](https://github.com/vercel-labs/skills). Node.js 22.20 or later is required.
+
+```bash
+npx skills add lfortin/skills --skill soddy
+```
+
+The CLI asks which agents to install for. Add `-g` to install soddy for every project on your machine:
+
+```bash
+npx skills add lfortin/skills --skill soddy -g
+```
+
 ## What you get
 
 - A Markdown spec: `SPEC.md` for a whole project, or `docs/<target>-spec.md` for one component, unless you lock another path. It records scope and non-goals, behavior to preserve when you are modifying something, the locked stack and tooling, interfaces, numbered acceptance criteria (`AC-1`, `AC-2`, …), edge cases, and any assumptions made when a choice was still open.
