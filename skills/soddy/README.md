@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="https://github.com/lfortin/skills/blob/main/images/logo.jpg?raw=true" alt="soddy" width="520">
+  <img src="https://github.com/lfortin/skills/blob/main/skills/soddy/images/logo.jpg?raw=true" alt="soddy" width="520">
 </p>
 
 # soddy
