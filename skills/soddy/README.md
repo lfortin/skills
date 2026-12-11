@@ -4,7 +4,7 @@
 
 # soddy
 
-Spec-driven, test-first development for a whole project or a single component. Soddy locks scope, stack, tooling, and file paths before anything is built, writes a Markdown spec, turns every requirement into a failing test, and then implements only what that spec requires.
+Soddy is an installable agent skill for spec-driven, test-first development of a whole project or a single component. It locks scope, stack, tooling, and file paths before anything is built, writes a Markdown spec, turns every requirement into a failing test, and then implements only what that spec requires.
 
 The name evokes SDD and sod houses: anchor the ground, then build upward. The same four steps apply whether the target is a new project or one module, function, UI element, route, service, or CLI command inside an existing one.
 
