@@ -6,11 +6,11 @@ Read this during intake when a parameter is missing, when the user does not know
 
 Keep the soddy workflow active in context for the rest of the session. A deferred decision, a spike, a failed test, or a spec edit does not end it.
 
-Exit only when the user explicitly asks to leave soddy, stop spec-driven development, or drop this workflow. Until then, the next action is still one of the four steps: intake, spec freeze, red, or green.
+Exit only when the user runs `soddy quit` or `soddy exit` (see [CATALOG.md](../CATALOG.md)). Until then, the next action is still one of the four steps: intake, spec freeze, red, or green.
 
 ## Question budget
 
-Default budget: **5** questions. The user may set another positive count or `unlimited` (for example "soddy with 3 questions" or "unlimited questions").
+Default budget: **5** questions. The user sets another positive count or `unlimited` with `soddy question <n|unlimited>` or `soddy question budget <n|unlimited>` (see [CATALOG.md](../CATALOG.md)).
 
 Count a question only when you ask the user for something you could not already read from the prompt or the existing project and component files. Discovering the test runner in `package.json`, or the component path from an open file, costs nothing.
 

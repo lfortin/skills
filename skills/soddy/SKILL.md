@@ -1,11 +1,11 @@
 ---
 name: soddy
-description: Runs spec-driven, test-first development for a whole project or a single component (module, function, UI element, route, service, or CLI command). Locks unknown scope, stack, tooling, and file paths before writing a Markdown spec and failing tests, then implements only what the frozen spec requires. Use when the user asks for soddy, SDD, or spec-driven development, or when creating or modifying a project or component where a written spec and test-first workflow would improve reliability.
+description: Runs spec-driven, test-first development for a whole project or a single component (module, function, UI element, route, service, or CLI command). Locks unknown scope, stack, tooling, and file paths before writing a Markdown spec and failing tests, then implements only what the frozen spec requires. Use when the user asks for soddy, SDD, or spec-driven development, when creating or modifying a project or component where a written spec and test-first workflow would improve reliability, or when the user runs soddy catalog, soddy version, soddy status, soddy question, soddy question budget, soddy quit, or soddy exit.
 license: MIT
 metadata:
   author: lfortin
-  version: "0.9.0"
-  updated: 2026-12-10
+  version: "0.9.1"
+  updated: 2026-12-11
   category: Software Development
   tags: [soddy, sdd, spec-driven, tdd, testing]
 ---
@@ -20,14 +20,28 @@ Three rules govern every step:
 2. **TDD strengthens the spec.** Every requirement and edge case must map to a concrete test assertion. If a requirement cannot be expressed as a clear test expectation, tighten the spec first. Read [references/tdd-and-escape-hatches.md](references/tdd-and-escape-hatches.md) before writing tests.
 3. **Paced intake, then a frozen spec.** Ask missing setup questions one at a time, up to the question budget, and confirm the frozen spec before generating implementation code.
 
-Keep this workflow active in context until the user explicitly asks to exit it. An "I don't know yet", a spike, or a pause does not exit soddy. Read [references/tdd-and-escape-hatches.md](references/tdd-and-escape-hatches.md) when the user wants to explore instead of deciding.
+Keep this workflow active in context until the user runs `soddy quit` or `soddy exit`. An "I don't know yet", a spike, or a pause does not exit soddy. Read [references/tdd-and-escape-hatches.md](references/tdd-and-escape-hatches.md) when the user wants to explore instead of deciding.
+
+## Commands
+
+When the user runs a soddy command, follow [CATALOG.md](CATALOG.md) and do not advance the workflow unless that command says to. These aliases are equivalent: `soddy question` and `soddy question budget`; `soddy quit` and `soddy exit`.
+
+- `soddy catalog` lists every command in [CATALOG.md](CATALOG.md).
+- `soddy version` reports `metadata.version` from this file.
+- `soddy status` reports whether the workflow is active, the current step, questions asked, the question budget, and questions left.
+- `soddy question <n|unlimited>` sets the question budget.
+- `soddy quit` leaves the workflow.
 
 ## Workflow
 
-Copy this checklist and keep it current:
+Copy this checklist and keep it current, including the status lines, so `soddy status` can be answered from the session:
 
 ```
 soddy:
+- workflow: active
+- step: 1 Intake
+- questions asked: 0
+- question budget: 5
 - [ ] Step 1 Intake: known facts inspected; budget tracked; unknowns locked or assumed
 - [ ] Step 2 Spec freeze: Markdown spec written; user confirmed it
 - [ ] Step 3 Red: failing tests map to every AC and edge case; expected failures confirmed
@@ -38,7 +52,7 @@ soddy:
 
 Inspect the prompt and the existing project or component files before asking anything. Do not re-ask a choice that is already in the prompt, the repo, or the component under change.
 
-Track a question budget. Default is `5`. The user may set another count (`3`, `20`, …) or `unlimited`. Count only questions you ask. Facts you read from the repo do not count.
+Track a question budget. Default is `5`. The user changes it with `soddy question <n|unlimited>` or `soddy question budget <n|unlimited>`. Count only questions you ask. Facts you read from the repo do not count. A soddy command does not count.
 
 Ask one focused question at a time, in this order, skipping any item already known:
 
