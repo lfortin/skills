@@ -77,13 +77,15 @@ The spec states scope and non-goals, existing behavior to preserve when modifyin
 
 If that file is getting too big, or it mixes several components, propose organizing specs per component. Do not split until the user agrees. The layout is in [references/spec-template.md](references/spec-template.md). Make the same proposal when a later step would keep growing an already large spec.
 
-Ask the user to confirm the spec. Do not write implementation code until they confirm. Test files come in Step 3, after confirmation, and they must fail first.
+Ask the user to confirm the spec. Do not write implementation code until they confirm. Tests for new or changed behavior come in Step 3 and must fail first. Tests for behavior the spec preserves must stay green.
 
 ### Step 3 — Red
 
-Write failing tests in the locked test library and project tooling. Map each acceptance criterion and each edge case to concrete assertions. If writing a test exposes an ambiguity, update the spec before adding the assertion, and tell the user what changed.
+Write tests in the locked test library and project tooling. Map each acceptance criterion and each edge case to concrete assertions. If writing a test exposes an ambiguity, update the spec before adding the assertion, and tell the user what changed.
 
-Run the tests. Confirm they fail for the reasons the spec predicts. Do not start implementation until those failures are confirmed.
+On a new component, the new tests must fail first. When modifying existing code, preserved-behavior tests stay green, and tests for new or changed `AC-*` and edge cases fail first. If a preserved-behavior test fails before implementation, stop and flag the broken baseline. If a new test already passes, the requirement may already be met, or the assertion is too loose: note the existing coverage in the spec, or tighten the test until the missing behavior fails. Do not start Step 4 while a preserved-behavior test is unexpectedly failing.
+
+Run the tests. Confirm each expected failure is the one the spec predicts. The split for an existing codebase is in [references/tdd-and-escape-hatches.md](references/tdd-and-escape-hatches.md).
 
 ### Step 4 — Green
 

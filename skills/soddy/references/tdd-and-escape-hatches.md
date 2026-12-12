@@ -52,16 +52,31 @@ Before a test is worth writing, the expectation must be concrete: given this inp
 
 Map coverage like this:
 
-- Each `AC-n` has at least one assertion that fails until the behavior exists.
-- Each `EC-n` has at least one assertion for the error or fallback the spec names.
+- Each new or changed `AC-n` has at least one assertion that fails until the behavior exists. An `AC-n` the spec preserves stays green; see "Red on an existing codebase" below.
+- Each new or changed `EC-n` has at least one assertion for the error or fallback the spec names.
 - A test name or comment cites the id it covers (`AC-1`, `EC-2`), so a reader can walk from spec to test without guessing.
 
 Red:
 
 1. Add the failing tests.
 2. If a test forces a decision the spec does not make, stop and update the spec. Show the user the tightened wording.
-3. Run the tests. Confirm each new test fails because the behavior is absent, not because the test is broken or the runner is misconfigured.
+3. Run the tests. On a new component, confirm each new test fails because the behavior is absent, not because the test is broken or the runner is misconfigured. When modifying existing code, follow "Red on an existing codebase" below.
 4. Tell the user what failed and why that failure is the one the spec predicts. Wait for that confirmation before implementing, unless they already said to continue through red and green without another stop.
+
+## Red on an existing codebase
+
+When the spec modifies a component that already exists, a test run has two outcomes. Treat them separately.
+
+**Preserved behavior stays green.** Existing tests, and new regression tests for behavior the spec explicitly preserves, must pass before any implementation. If one fails, stop. The baseline is already broken. Name the test and the failure. Do not call that an expected Red failure, and do not start Step 4.
+
+**Changed or new behavior fails first.** Tests for a new or changed `AC-*` or `EC-*` must fail because that behavior is absent, not because the test or the runner is broken.
+
+**An accidental pass is not Red.** If a new test passes against the current code before you implement anything, do not continue to Step 4 on the strength of that pass. Decide which of these is true:
+
+- The existing code already does what the criterion asks. Note that in the spec, as coverage that already exists, and do not write implementation for it.
+- The assertion is too loose, or it never reaches the missing behavior or the new edge case. Tighten the test until it fails for the predicted reason.
+
+Move to Step 4 only when every preserved-behavior test is green and every test for behavior that is still missing fails for the predicted reason.
 
 Green:
 
