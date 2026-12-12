@@ -4,7 +4,7 @@ description: Runs spec-driven, test-first development for a whole project or a s
 license: MIT
 metadata:
   author: lfortin
-  version: "0.9.2"
+  version: "0.9.3"
   updated: 2026-12-12
   category: Software Development
   tags: [soddy, sdd, spec-driven, tdd, testing]
