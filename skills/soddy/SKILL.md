@@ -1,11 +1,11 @@
 ---
 name: soddy
-description: Runs spec-driven, test-first development for a whole project or a single component (module, function, UI element, route, service, or CLI command). Locks unknown scope, stack, tooling, and file paths before writing a Markdown spec and failing tests, then implements only what the frozen spec requires. Use when the user asks for soddy, SDD, or spec-driven development, when creating or modifying a project or component where a written spec and test-first workflow would improve reliability, or when the user runs soddy catalog, soddy version, soddy status, soddy question, soddy question budget, soddy quit, or soddy exit.
+description: Runs spec-driven, test-first development for a whole project or a single component (module, function, UI element, route, service, or CLI command). Locks unknown scope, stack, tooling, and file paths before writing a Markdown spec and failing tests, then implements only what the frozen spec requires. Use when the user asks for soddy, SDD, or spec-driven development, or when creating or modifying a project or component where a written spec and test-first workflow would improve reliability.
 license: MIT
 metadata:
   author: lfortin
-  version: "0.9.1"
-  updated: 2026-12-11
+  version: "0.9.2"
+  updated: 2026-12-12
   category: Software Development
   tags: [soddy, sdd, spec-driven, tdd, testing]
 ---
@@ -74,6 +74,8 @@ Write the Markdown spec from [references/spec-template.md](references/spec-templ
 - Single component: `docs/<target>-spec.md`, unless Step 1 locked another path.
 
 The spec states scope and non-goals, existing behavior to preserve when modifying, the locked stack and tooling, interfaces and contracts, numbered acceptance criteria (`AC-1`, `AC-2`, …), and edge cases with error handling.
+
+If that file is getting too big, or it mixes several components, propose organizing specs per component. Do not split until the user agrees. The layout is in [references/spec-template.md](references/spec-template.md). Make the same proposal when a later step would keep growing an already large spec.
 
 Ask the user to confirm the spec. Do not write implementation code until they confirm. Test files come in Step 3, after confirmation, and they must fail first.
 

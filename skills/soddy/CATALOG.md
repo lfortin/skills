@@ -36,7 +36,7 @@ Do not advance the workflow.
 Report the installed skill version from `metadata.version` in [SKILL.md](SKILL.md).
 
 ```text
-soddy 0.9.1
+soddy 0.9.2
 ```
 
 Do not advance the workflow.

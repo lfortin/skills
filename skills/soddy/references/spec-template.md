@@ -5,6 +5,17 @@ Copy this skeleton into the spec file. Fill every section. Delete a placeholder 
 - Whole project: `SPEC.md` at the project root, unless intake locked another path.
 - Single component: `docs/<target>-spec.md`, unless intake locked another path. `<target>` is a short slug for the module, function, UI element, route, service, or CLI command.
 
+## When the spec gets too big
+
+Propose a split when one Markdown spec is getting too big: it mixes several components, or adding the next acceptance criteria would make a single freeze hard to review and test. Say which components would move, and wait for a yes. Keep the single file if the user declines.
+
+After they agree:
+
+- Leave `SPEC.md` as the project index: shared scope, non-goals, locked stack and tooling, and links to each component spec.
+- Write one `docs/<target>-spec.md` per component from the skeleton below. Acceptance criteria and edge cases for that component stay in its file.
+- Point each test at the component spec it covers.
+- Ask the user to confirm the new layout before continuing red or green.
+
 ```markdown
 # <Project or component name>
 
