@@ -4,8 +4,8 @@ description: Runs spec-driven, test-first development for a whole project or a s
 license: MIT
 metadata:
   author: lfortin
-  version: "0.9.4"
-  updated: 2026-12-12
+  version: "0.9.5"
+  updated: 2026-12-13
   category: Software Development
   tags: [soddy, sdd, spec-driven, tdd, testing]
 ---
@@ -32,6 +32,7 @@ When the user runs a soddy command, follow [CATALOG.md](CATALOG.md) and do not a
 - `soddy question <n|unlimited>` sets the question budget.
 - `soddy init [<target>]` starts a baseline onboarding run for an existing project, or for one component when `<target>` is set. If `workflow: active`, it is a no-op: do not reset state, overwrite files, or advance the run. Name the current step and point the user at finishing it or running `soddy quit` / `soddy exit` first.
 - `soddy quit` leaves the workflow.
+- `soddy grid` writes `<project-root>/docs/spec-grid.html` from the spec. It does not change specs, tests, or code. Follow [CATALOG.md](CATALOG.md) and [references/spec-grid.md](references/spec-grid.md).
 
 ## Workflow
 

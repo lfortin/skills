@@ -27,6 +27,9 @@ soddy question <n|unlimited>
 soddy question budget <n|unlimited>
   Set the question budget. n is a positive integer.
 
+soddy grid
+  Write docs/spec-grid.html from the spec. Do not change specs, tests, or code.
+
 soddy quit
 soddy exit
   Leave the soddy workflow.
@@ -39,7 +42,7 @@ Do not advance the workflow.
 Report the installed skill version from `metadata.version` in [SKILL.md](SKILL.md).
 
 ```text
-soddy 0.9.4
+soddy 0.9.5
 ```
 
 Do not advance the workflow.
@@ -96,6 +99,18 @@ Onboard an existing project, or one existing component, onto soddy. Write a base
 3. **Baseline Green.** Write characterization tests, and map existing tests onto those ids, in the locked test library and paths. Run the tests, linters, and typecheckers. They must pass against the unmodified production code. There is no Red step and no Step 4.
 
 If a test fails during Baseline Green, stop. Do not edit production code. Say which of these it is: the spec misdescribed current behavior (fix the spec or the test), or the failure looks like a latent bug (the user decides whether to record it as current behavior or fix it in a separate run). Characterization-test rules are in [references/tdd-and-escape-hatches.md](references/tdd-and-escape-hatches.md).
+
+## soddy grid
+
+```text
+soddy grid
+```
+
+Write `<project-root>/docs/spec-grid.html`, a self-contained page of the spec's acceptance criteria and edge cases. Create `docs/` if it is missing. If `spec-grid.html` already exists, replace it. Do not ask, back it up, or merge.
+
+Do not change specs, tests, or production code. Do not add ids to tests, edit a spec, or fix coverage. If no spec contains an `AC-n`, write nothing. Say that no spec was found and name the paths you checked.
+
+This command does not advance, reset, or exit the workflow. It works whether a workflow is active or not. The page is built from [references/spec-grid.md](references/spec-grid.md).
 
 ## soddy quit, soddy exit
 
