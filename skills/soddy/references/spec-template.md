@@ -31,7 +31,9 @@ After they agree:
 
 ## Existing behavior to preserve
 
-Required when modifying. When creating something new, write "New. No existing behavior."
+Required when modifying or when `soddy init` writes a baseline. When creating something new, write "New. No existing behavior."
+
+On a baseline (`soddy init`), this section is the summary of what the code does today. The acceptance criteria and edge cases below describe that same behavior. They are not a list of changes to make, and this run does not change production code.
 
 - <current behavior that must keep working>
 - <tests or callers that already depend on it>

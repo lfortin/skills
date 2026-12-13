@@ -6,7 +6,7 @@ Read this during intake when a parameter is missing, when the user does not know
 
 Keep the soddy workflow active in context for the rest of the session. A deferred decision, a spike, a failed test, or a spec edit does not end it.
 
-Exit only when the user runs `soddy quit` or `soddy exit` (see [CATALOG.md](../CATALOG.md)). Until then, the next action is still one of the four steps: intake, spec freeze, red, or green.
+Exit only when the user runs `soddy quit` or `soddy exit` (see [CATALOG.md](../CATALOG.md)). Until then, a standard run stays on intake, spec freeze, red, or green. An init run stays on intake, spec freeze, or baseline green.
 
 ## Question budget
 
@@ -86,3 +86,16 @@ Green:
 4. If a real edge case shows up while implementing, add it to the spec as a new `EC-n` (and an `AC-n` if it is a new requirement), add the failing assertion, then make it pass.
 
 Changing the spec during red or green is normal. Shipping behavior that is only in the code, not in the spec, is not.
+
+## Baseline onboarding (`soddy init`)
+
+`soddy init` records behavior that already exists. It does not change production code. The command mechanics, including the no-op when a workflow is already active and the replace-or-merge question when a relevant spec file is already present, are in [CATALOG.md](../CATALOG.md). Characterization tests follow the spec that remains after that choice.
+
+A characterization test asserts what the code does today, not what a future change should do. Each `AC-n` and `EC-n` in the baseline spec gets a concrete assertion, or an existing test mapped to that id by name or comment. Prefer mapping a test that already covers the behavior. Add a new test only where coverage is missing.
+
+Run the suite, linters, and typecheckers after the spec is confirmed. Baseline Green means they pass on the code as it stands.
+
+If something fails, stop. Do not edit production code to make the run green.
+
+- The spec or the new test misstates current behavior. Correct the spec or the assertion so it describes what the code actually does, then rerun.
+- The failure matches a real latent bug: the code does something the surrounding behavior says it should not. Leave production code untouched. Tell the user, and let them choose to document that behavior as the baseline or to fix it in a later standard run.

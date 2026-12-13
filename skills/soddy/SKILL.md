@@ -1,10 +1,10 @@
 ---
 name: soddy
-description: Runs spec-driven, test-first development for a whole project or a single component (module, function, UI element, route, service, or CLI command). Locks unknown scope, stack, tooling, and file paths before writing a Markdown spec and failing tests, then implements only what the frozen spec requires. Use when the user asks for soddy, SDD, or spec-driven development, or when creating or modifying a project or component where a written spec and test-first workflow would improve reliability.
+description: Runs spec-driven, test-first development for a whole project or a single component (module, function, UI element, route, service, or CLI command). Locks unknown scope, stack, tooling, and file paths before writing a Markdown spec and failing tests, then implements only what the frozen spec requires. Use when the user asks for soddy, SDD, or spec-driven development, when onboarding an existing project or component onto a baseline spec and characterization tests, or when creating or modifying a project or component where a written spec and test-first workflow would improve reliability.
 license: MIT
 metadata:
   author: lfortin
-  version: "0.9.3"
+  version: "0.9.4"
   updated: 2026-12-12
   category: Software Development
   tags: [soddy, sdd, spec-driven, tdd, testing]
@@ -28,17 +28,21 @@ When the user runs a soddy command, follow [CATALOG.md](CATALOG.md) and do not a
 
 - `soddy catalog` lists every command in [CATALOG.md](CATALOG.md).
 - `soddy version` reports `metadata.version` from this file.
-- `soddy status` reports whether the workflow is active, the current step, questions asked, the question budget, and questions left.
+- `soddy status` reports mode, whether the workflow is active, the current step, questions asked, the question budget, and questions left.
 - `soddy question <n|unlimited>` sets the question budget.
+- `soddy init [<target>]` starts a baseline onboarding run for an existing project, or for one component when `<target>` is set. If `workflow: active`, it is a no-op: do not reset state, overwrite files, or advance the run. Name the current step and point the user at finishing it or running `soddy quit` / `soddy exit` first.
 - `soddy quit` leaves the workflow.
 
 ## Workflow
 
 Copy this checklist and keep it current, including the status lines, so `soddy status` can be answered from the session:
 
+Standard run (`mode: standard`):
+
 ```
 soddy:
 - workflow: active
+- mode: standard
 - step: 1 Intake
 - questions asked: 0
 - question budget: 5
@@ -46,6 +50,20 @@ soddy:
 - [ ] Step 2 Spec freeze: Markdown spec written; user confirmed it
 - [ ] Step 3 Red: failing tests map to every AC and edge case; expected failures confirmed
 - [ ] Step 4 Green: minimal implementation passes tests, linters, and typecheckers
+```
+
+Init run (`mode: init`), only when `soddy init` starts a new run because no workflow is active. Command mechanics are in [CATALOG.md](CATALOG.md). Characterization tests are in [references/tdd-and-escape-hatches.md](references/tdd-and-escape-hatches.md). There is no Red step and no production-code edit.
+
+```
+soddy:
+- workflow: active
+- mode: init
+- step: 1 Intake
+- questions asked: 0
+- question budget: 5
+- [ ] Step 1 Intake: existing code inspected; existing specs set to replace or merge; unknowns locked or assumed
+- [ ] Step 2 Spec freeze: baseline spec of current behavior written; user confirmed it
+- [ ] Step 3 Baseline Green: characterization tests pass against unmodified code
 ```
 
 ### Step 1 — Intake
