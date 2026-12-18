@@ -1,9 +1,9 @@
 # Spec template
 
-Copy this skeleton into the spec file. Fill every section. Delete a placeholder only after replacing it with a locked fact or a named assumption.
+Copy this skeleton into the spec file. Fill every section. Delete a placeholder only after replacing it with a locked fact or a named assumption. For a new project, Existing behavior to preserve is the sentinel "New. No existing behavior."
 
 - Whole project: `SPEC.md` at the project root, unless intake locked another path.
-- Single component: `docs/<target>-spec.md`, unless intake locked another path. `<target>` is a short slug for the module, function, UI element, route, service, or CLI command.
+- Single component: `docs/<target>-spec.md`, unless intake locked another path. `<target>` follows the slug rule in [CATALOG.md](../CATALOG.md).
 
 ## When the spec gets too big
 
@@ -14,6 +14,8 @@ After they agree:
 - Leave `SPEC.md` as the project index: shared scope, non-goals, locked stack and tooling, and links to each component spec.
 - Write one `docs/<target>-spec.md` per component from the skeleton below. Acceptance criteria and edge cases for that component stay in its file.
 - Point each test at the component spec it covers.
+- Ids stay per file. Continue from the highest number in that file. Do not renumber across files, and do not reuse a retired id.
+- Each component spec lists its own Test mapping, one line per id: `- AC-1 → tests/path/to/file.test.ts`.
 - Ask the user to confirm the new layout before continuing red or green.
 
 ```markdown
@@ -23,7 +25,7 @@ After they agree:
 
 - Kind: whole project | single component
 - Target: <project name, or the component and where it lives>
-- Deliverables: <what this change produces>
+- Deliverables: <what this change produces. `soddy init`: baseline spec and characterization tests; no production changes>
 
 ## Non-goals
 
@@ -60,19 +62,29 @@ Record an assumption explicitly when the question budget ended before this was a
 
 Each criterion must be checkable by a test assertion. Number them `AC-1`, `AC-2`, and so on. One behavior per criterion.
 
-- **AC-1.** <observable outcome given a specific input or action>
-- **AC-2.** <observable outcome>
+Ids are per spec file. Numbering is append-only: continue from the highest existing number. Do not renumber. Do not reuse a retired id. On a modification run, tag each AC and EC `(new)`, `(changed)`, or `(preserved)`. On `soddy init` merge, if an existing AC contradicts current code, flag it to the user and do not rewrite it silently.
+
+- **AC-1** (new). <observable outcome given a specific input or action>
+- **AC-2** (changed). <observable outcome>
+- **AC-3** (preserved). <observable outcome>
 
 ## Edge cases and error handling
 
-Give each case an id (`EC-1`, `EC-2`, …) and point it at the AC it constrains, or note that it stands alone.
+Give each case an id (`EC-1`, `EC-2`, …) and point it at the AC it constrains, at the Errors contract, or note that it stands alone.
 
 - **EC-1** (constrains AC-1). <input or state> → <expected error or fallback>
 - **EC-2.** <input or state> → <expected error or fallback>
 
+## Test mapping
+
+One line per id. The spec grid reads this section and the test paths declared above.
+
+- AC-1 → tests/path/to/file.test.ts
+- EC-1 → tests/path/to/file.test.ts
+
 ## Assumptions
 
-List defaults recorded because the question budget ran out or the user deferred a choice. If nothing was assumed, write "None."
+List defaults recorded because the question budget ran out, the user deferred a choice, or the user told soddy to skip tests or deviate from the workflow. If nothing was assumed, write "None."
 
-- <unknown> assumed as <default>, because <why this default is reversible>
+- <unknown> assumed as <default>, because <why reversible>; revisit at <step or trigger>
 ```

@@ -1,11 +1,11 @@
 ---
 name: soddy
-description: Runs spec-driven, test-first development for a whole project or a single component (module, function, UI element, route, service, or CLI command). Locks unknown scope, stack, tooling, and file paths before writing a Markdown spec and failing tests, then implements only what the frozen spec requires. Use when the user asks for soddy, SDD, or spec-driven development, when onboarding an existing project or component onto a baseline spec and characterization tests, or when creating or modifying a project or component where a written spec and test-first workflow would improve reliability.
+description: Runs spec-driven, test-first development for a whole project or a single component (module, function, UI element, route, service, or CLI command). Locks unknown scope, stack, tooling, and file paths before writing a Markdown spec and failing tests, then implements only what the frozen spec requires. Use only when the user says soddy, SDD, or spec-driven development, asks for spec-first or test-first development with a written spec, or wants to onboard an existing project or component (`soddy init`).
 license: MIT
 metadata:
   author: lfortin
-  version: "0.9.5"
-  updated: 2026-12-13
+  version: "0.10.0"
+  updated: 2026-12-17
   category: Software Development
   tags: [soddy, sdd, spec-driven, tdd, testing]
 ---
@@ -16,7 +16,7 @@ Soddy is spec-driven development that locks the ground before building up: scope
 
 Three rules govern every step:
 
-1. **Determinism over improvisation.** Never guess project or component scope, tech stack, tooling, test runners, or file paths when they are unknown. Lock missing parameters explicitly before writing the spec or implementation code.
+1. **Determinism over improvisation.** Never guess project or component scope, tech stack, tooling, test runners, or file paths silently. Lock each unknown with the user, or record it as a named, reversible assumption in the spec, before writing the spec or implementation code.
 2. **TDD strengthens the spec.** Every requirement and edge case must map to a concrete test assertion. If a requirement cannot be expressed as a clear test expectation, tighten the spec first. Read [references/tdd-and-escape-hatches.md](references/tdd-and-escape-hatches.md) before writing tests.
 3. **Paced intake, then a frozen spec.** Ask missing setup questions one at a time, up to the question budget, and confirm the frozen spec before generating implementation code.
 
@@ -24,15 +24,15 @@ Keep this workflow active in context until the user runs `soddy quit` or `soddy 
 
 ## Commands
 
-When the user runs a soddy command, follow [CATALOG.md](CATALOG.md) and do not advance the workflow unless that command says to. These aliases are equivalent: `soddy question` and `soddy question budget`; `soddy quit` and `soddy exit`.
+[CATALOG.md](CATALOG.md) is the source of truth for the command list. When the user runs a soddy command, follow that file and do not advance the workflow unless that command says to. These aliases are equivalent: `soddy question` and `soddy question budget`; `soddy quit` and `soddy exit`.
 
-- `soddy catalog` lists every command in [CATALOG.md](CATALOG.md).
-- `soddy version` reports `metadata.version` from this file.
-- `soddy status` reports mode, whether the workflow is active, the current step, questions asked, the question budget, and questions left.
-- `soddy question <n|unlimited>` sets the question budget.
-- `soddy init [<target>]` starts a baseline onboarding run for an existing project, or for one component when `<target>` is set. If `workflow: active`, it is a no-op: do not reset state, overwrite files, or advance the run. Name the current step and point the user at finishing it or running `soddy quit` / `soddy exit` first.
-- `soddy quit` leaves the workflow.
-- `soddy grid` writes `<project-root>/docs/spec-grid.html` from the spec. It does not change specs, tests, or code. Follow [CATALOG.md](CATALOG.md) and [references/spec-grid.md](references/spec-grid.md).
+- `soddy catalog` — [CATALOG.md](CATALOG.md)
+- `soddy version` — [CATALOG.md](CATALOG.md)
+- `soddy status` — [CATALOG.md](CATALOG.md)
+- `soddy question <n|unlimited>` — [CATALOG.md](CATALOG.md)
+- `soddy init [<target>]` — [CATALOG.md](CATALOG.md)
+- `soddy grid` — [CATALOG.md](CATALOG.md)
+- `soddy quit` — [CATALOG.md](CATALOG.md)
 
 ## Workflow
 
@@ -51,9 +51,12 @@ soddy:
 - [ ] Step 2 Spec freeze: Markdown spec written; user confirmed it
 - [ ] Step 3 Red: failing tests map to every AC and edge case; expected failures confirmed
 - [ ] Step 4 Green: minimal implementation passes tests, linters, and typecheckers
+- [ ] Done: final report posted
 ```
 
-Init run (`mode: init`), only when `soddy init` starts a new run because no workflow is active. Command mechanics are in [CATALOG.md](CATALOG.md). Characterization tests are in [references/tdd-and-escape-hatches.md](references/tdd-and-escape-hatches.md). There is no Red step and no production-code edit.
+Init run (`mode: init`), when `soddy init` starts a new run because no workflow is active, or because the active run is already `step: Done`. Command mechanics are in [CATALOG.md](CATALOG.md). Characterization tests are in [references/tdd-and-escape-hatches.md](references/tdd-and-escape-hatches.md). There is no Red step and no production-code edit.
+
+**Init differences.** An init run has no Red step and no Green step, and it never edits production code. Step 3 is Baseline Green with characterization tests. Replace or merge an existing spec per [CATALOG.md](CATALOG.md). When Baseline Green completes, post the same final report as standard Step 4 and set `step: Done`.
 
 ```
 soddy:
@@ -65,21 +68,28 @@ soddy:
 - [ ] Step 1 Intake: existing code inspected; existing specs set to replace or merge; unknowns locked or assumed
 - [ ] Step 2 Spec freeze: baseline spec of current behavior written; user confirmed it
 - [ ] Step 3 Baseline Green: characterization tests pass against unmodified code
+- [ ] Done: final report posted
 ```
 
 ### Step 1 — Intake
 
 Inspect the prompt and the existing project or component files before asking anything. Do not re-ask a choice that is already in the prompt, the repo, or the component under change.
 
-Track a question budget. Default is `5`. The user changes it with `soddy question <n|unlimited>` or `soddy question budget <n|unlimited>`. Count only questions you ask. Facts you read from the repo do not count. A soddy command does not count.
+Track a question budget. Default is `5`. The user changes it with `soddy question <n|unlimited>` or `soddy question budget <n|unlimited>`. Count only an intake question that asks for something you could not already read. Facts you read from the repo do not count. The spec-confirmation ask, the Red-results confirmation, the required replace/merge question in `soddy init`, a Step 3 clarification that tightens the spec, and a soddy command do not count. The priority list below is canonical.
 
 Ask one focused question at a time, in this order, skipping any item already known:
 
-1. Whole-project vs single-component scope, deliverables, and non-goals.
+1. Scope for this run. Ask the matching case only:
+   - **New project or new component:** whole-project vs single-component scope, deliverables, and non-goals.
+   - **Modifying existing code, or `soddy init`:** existing behavior that must be preserved, the intended change or baseline scope, and non-goals.
 2. Tech stack and runtime.
 3. Test library and tooling.
-4. Target paths for the spec file and the test files.
-5. Further clarifications, only while the budget remains or the budget is `unlimited`.
+4. Target paths for the spec file and the test files. Set those defaults from the locked runner, assertion style, and project conventions. Do not pick paths in isolation.
+5. Only a detail required to write a concrete, unambiguous test assertion, and only while the budget remains or the budget is `unlimited`. Do not spend a question on a soft preference or an open design question. Record it as a named, reversible assumption.
+
+For a single function, route, CLI command, or similar public boundary, ask the public interface or signature before a later item when you need it to write a concrete acceptance criterion. Still one question, still inside the budget.
+
+In `soddy init`, if a relevant spec already exists, the replace-or-merge question is required (see [CATALOG.md](CATALOG.md)) and is outside the budget.
 
 When the cap is reached, or the user signals they are ready, record a default or assumption for each remaining unknown and advance to Step 2. Do not invent a stack, a test runner, or a path silently: name the assumption in the spec.
 
@@ -96,18 +106,22 @@ The spec states scope and non-goals, existing behavior to preserve when modifyin
 
 If that file is getting too big, or it mixes several components, propose organizing specs per component. Do not split until the user agrees. The layout is in [references/spec-template.md](references/spec-template.md). Make the same proposal when a later step would keep growing an already large spec.
 
-Ask the user to confirm the spec. Do not write implementation code until they confirm. Tests for new or changed behavior come in Step 3 and must fail first. Tests for behavior the spec preserves must stay green.
+Ask the user to confirm the spec. Do not write implementation code until they confirm. A wording-only clarification of a frozen spec: show the user the tightened wording; do not ask them to re-confirm. Any change to the meaning of an AC or EC, an interface or contract, a non-goal, or the locked stack: the user must re-confirm before continuing. Tests for new or changed behavior come in Step 3 and must fail first. Tests for behavior the spec preserves must stay green.
 
 ### Step 3 — Red
 
 Write tests in the locked test library and project tooling. Map each acceptance criterion and each edge case to concrete assertions. If writing a test exposes an ambiguity, update the spec before adding the assertion, and tell the user what changed.
 
-On a new component, the new tests must fail first. When modifying existing code, preserved-behavior tests stay green, and tests for new or changed `AC-*` and edge cases fail first. If a preserved-behavior test fails before implementation, stop and flag the broken baseline. If a new test already passes, the requirement may already be met, or the assertion is too loose: note the existing coverage in the spec, or tighten the test until the missing behavior fails. Do not start Step 4 while a preserved-behavior test is unexpectedly failing.
+On a new component, the new tests must fail first. When modifying existing code, preserved-behavior tests stay green, and tests for new or changed `AC-*` and edge cases fail first. If a preserved-behavior test fails before implementation, stop, flag the broken baseline, and do not start Step 4 ([references/tdd-and-escape-hatches.md](references/tdd-and-escape-hatches.md)). If a new test already passes, the requirement may already be met, or the assertion is too loose: note the existing coverage in the spec, or tighten the test until the missing behavior fails.
 
-Run the tests. Confirm each expected failure is the one the spec predicts. The split for an existing codebase is in [references/tdd-and-escape-hatches.md](references/tdd-and-escape-hatches.md).
+Run the tests. This is the Red-results gate: the user confirms each expected failure is the one the spec predicts before Green. Skip this gate only if the user already said to continue through red and green. A standard run has three confirmation gates: spec freeze, these Red results, then Green. The split for an existing codebase is in [references/tdd-and-escape-hatches.md](references/tdd-and-escape-hatches.md).
 
 ### Step 4 — Green
 
 Implement the minimal code that satisfies the spec and makes the tests pass. Also satisfy the project's existing linters and typecheckers. Do not add behavior the spec does not ask for.
 
 If implementation reveals a real edge case the spec missed, update the spec, add or adjust the failing test, then make it pass. Keep the workflow active for that follow-up.
+
+When Step 4 completes, post a short final report: tests run, AC/EC ids covered, open assumptions, and anything skipped. Set `step: Done`. The workflow stays `active` but idle.
+
+**Lifecycle.** Answer an unrelated question during an active workflow without advancing the step. A new user request while `step: Done` starts a fresh checklist at `step: 1 Intake`. If the code cannot be executed in this environment, label expected failures or passes as unverified. Do not imply they were observed.
