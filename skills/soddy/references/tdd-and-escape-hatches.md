@@ -2,11 +2,13 @@
 
 Read this during intake when a parameter is missing, when the user does not know yet, and again before writing tests.
 
+If the code cannot be executed in this environment, label any expected failure or pass (Red, Green, or Baseline Green) as unverified, and say so in the final report.
+
 ## Stay in soddy
 
 Keep the soddy workflow active in context for the rest of the session. A deferred decision, a spike, a failed test, or a spec edit does not end it.
 
-Exit only when the user runs `soddy quit` or `soddy exit` (see [CATALOG.md](../CATALOG.md)). Until then, a standard run stays on intake, spec freeze, red, green, or `Done`. An init run stays on intake, spec freeze, baseline green, or `Done`. `Done` is the terminal idle state for both: the workflow stays `active`. A new user request starts a fresh checklist at intake. `soddy init` at `Done` starts a new init run; `soddy init` on any other active step stays a no-op.
+Exit only when the user runs `soddy quit` or `soddy exit` (see [CATALOG.md](../CATALOG.md)). Until then, a standard run stays on intake, spec freeze, red, green, or `Done`. An init run stays on intake, spec freeze, baseline green, or `Done`. `Done` is the terminal idle state for both: the workflow stays `active`. A request at `Done` follows the Lifecycle note in [SKILL.md](../SKILL.md). `soddy init` at `Done` starts a new init run; `soddy init` on any other active step stays a no-op.
 
 ## Question budget
 
@@ -38,13 +40,13 @@ When the user says they do not know yet, wants to explore, or cannot pick a stac
    - A **time-boxed spike**: a small experiment with a single smoke test, enough to learn the unknown. No feature work, no extra scope. End the spike when the unknown is answered or after one attempt, whichever comes first. If it answered the question, delete or keep the smoke test only as the user asks, lock the parameter, and return to the spec. If it did not, fall back to the reversible default.
 3. Do not exit, and do not start the full red/green implementation, until the unknown is locked or recorded as an assumption and the spec is confirmed.
 
-If they still cannot choose, record the reversible default yourself as an assumption in the spec's Assumptions section, and continue to the spec freeze. Tell them what you assumed.
+If they still cannot choose, record the reversible default yourself as an assumption in the spec's Assumptions section, and continue to the spec freeze. Tell them what you assumed; it is flagged again at spec confirmation.
 
 ## TDD mapping
 
 Tests are how the spec becomes unambiguous. Write them in the locked test library, in the locked test paths, using the project's existing commands to run, lint, and typecheck.
 
-If the user says to skip tests or to deviate from the workflow, comply. Record the deviation in the spec's Assumptions section.
+If the user says to skip tests or to deviate from the workflow, comply. Record the deviation in the spec's Assumptions section. The final report lists the skipped ids as uncovered.
 
 Before a test is worth writing, the expectation must be concrete: given this input or action, this output, error, or state. If you cannot say what the assertion would check, the acceptance criterion is still vague. Tighten that criterion in the spec, then write the test.
 
@@ -57,11 +59,9 @@ Map coverage like this:
 Red:
 
 1. Add the failing tests.
-2. If a test forces a decision the spec does not make, stop and update the spec. Show the user the tightened wording. If that change alters the meaning of an AC or EC, an interface or contract, a non-goal, or the locked stack, wait for the user to re-confirm before continuing.
+2. If a test forces a decision the spec does not make, stop and update the spec. Whenever the spec changes the meaning of an AC or EC, an interface or contract, a non-goal, or the locked stack (including adding a new AC or EC in Step 3 or Step 4), the user must re-confirm before continuing. Wording-only clarifications: show the user, no re-confirmation.
 3. Run the tests. A valid Red failure is an assertion failure or a missing-symbol error from the code under test, not a config, import, syntax, or runner error. On a new component, confirm each new test fails because the behavior is absent. When modifying existing code, follow "Red on an existing codebase" below.
 4. Tell the user what failed and why that failure is the one the spec predicts. This is the Red-results gate. Wait for that confirmation before implementing. Skip the gate only if they already said to continue through red and green without another stop.
-
-If the code cannot be executed in this environment, mark the expected failures or passes as unverified.
 
 ## Red on an existing codebase
 
@@ -83,7 +83,7 @@ Green:
 1. Write the smallest code that makes those tests pass.
 2. Run the tests, and the project's linters and typecheckers when the project has them.
 3. Do not add features, refactors, or files the spec does not require.
-4. If a real edge case shows up while implementing, add it to the spec as a new `EC-n` (and an `AC-n` if it is a new requirement). That changes meaning, so re-confirm before continuing. Then add the failing assertion and make it pass.
+4. If a real edge case shows up while implementing, add it to the spec as a new `EC-n` (and an `AC-n` if it is a new requirement). Whenever the spec changes the meaning of an AC or EC, an interface or contract, a non-goal, or the locked stack (including adding a new AC or EC in Step 3 or Step 4), the user must re-confirm before continuing. Wording-only clarifications: show the user, no re-confirmation. Then add the failing assertion and make it pass.
 
 Changing the spec during red or green is normal. Shipping behavior that is only in the code, not in the spec, is not.
 
@@ -91,9 +91,9 @@ Changing the spec during red or green is normal. Shipping behavior that is only 
 
 `soddy init` records behavior that already exists. It does not change production code. The command mechanics, including the mid-run no-op, the new run when `step: Done`, and the replace-or-merge question when a relevant spec file is already present, are in [CATALOG.md](../CATALOG.md). Characterization tests follow the spec that remains after that choice.
 
-A characterization test asserts what the code does today, not what a future change should do. Each `AC-n` and `EC-n` in the baseline spec gets a concrete assertion, or an existing test mapped to that id by name or comment. Prefer mapping a test that already covers the behavior. Add a new test only where coverage is missing.
+A characterization test asserts what the code does today, not what a future change should do. Each `AC-n` and `EC-n` in the baseline spec gets a concrete assertion, or an existing test mapped to that id by name or comment. Every mapped test also gets a Test mapping line in the spec, or the grid will show the row as Open. Prefer mapping a test that already covers the behavior. Add a new test only where coverage is missing.
 
-Run the suite, linters, and typecheckers after the spec is confirmed. Baseline Green means they pass on the code as it stands.
+Run the suite, linters, and typecheckers after the spec is confirmed. Baseline Green means they pass on the code as it stands. Baseline Green ends with the same final report and `step: Done` as in [SKILL.md](../SKILL.md).
 
 If something fails, stop. Do not edit production code to make the run green.
 

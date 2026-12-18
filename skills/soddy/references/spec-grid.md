@@ -55,7 +55,7 @@ Each component file is one area. The area label is that file's H1. If the file h
 
 Component specs each restart at `AC-1` and `EC-1`. The visible ID cell stays the bare id (`AC-1`). The row `id` and every constrains `href` are prefixed with that area slug (`id="home-AC-1"`, `href="#home-AC-7"`) so two components do not share an anchor. When two areas collide and the later ones are suffixed `-2`, `-3`, `ROW_ID` and every Constrains `href` use that final deduplicated `data-area` slug so anchors stay unique. An edge case's "constrains AC-n" link points at the acceptance criterion in the same file only.
 
-A row is covered only when that spec lists the test file in its test paths or its Test mapping line (`- AC-1 → tests/path/to/file.test.ts`) and the test title or an adjacent comment contains that id as a whole token. Title extraction is under [Cells](#cells). `AC-1` in another component's tests does not cover this row. If two specs name the same test file for the same id, show that test on both rows.
+A row is covered only when a Test mapping line for that id names the test file (`- AC-1 → tests/path/to/file.test.ts`; repeat the id for each file) and the test title or an adjacent comment contains that id as a whole token. The Test mapping line is authoritative over the Test path(s) field when they differ. Title extraction is under [Cells](#cells). `AC-1` in another component's tests does not cover this row. If two specs name the same test file for the same id, show that test on both rows.
 
 The intro and the caption list the component spec paths that contributed rows, in component order, each in its own `<code>`. Do not list the index there. The index contributes the page title only.
 
@@ -71,7 +71,7 @@ Kind text is `Acceptance` or `Edge`. `data-kind` is `ac` or `ec`. On a single-fi
 
 ## Areas
 
-`data-area` is the slug of the area label: lowercase; replace each run of non-alphanumeric characters with a single `-`; trim leading and trailing `-`. `Home` is `home`. `App Router` is `app-router`. If the slug is empty, use the slug of the file's basename. If two areas slug the same, suffix the later ones `-2`, `-3`, in order.
+`data-area` is the slug of the area label: lowercase; replace each run of non-alphanumeric characters with a single `-`; trim leading and trailing `-`. `Home` is `home`. `App Router` is `app-router`. If the slug is empty, use the slug of the file's basename. If two areas slug the same, suffix the later ones `-2`, `-3`, in order. When a suffixed slug (for example `home-2`) would collide with another area's slug, keep suffixing (`home-2-2`) until unique.
 
 A single-component spec has one area, its H1. If that file has no H1, the area label is the basename without the extension.
 
@@ -85,7 +85,7 @@ Behavior is the criterion text. Escape `&`, `<`, and `>`. Render text that was i
 
 Constrains, for an edge case that names an acceptance criterion, is a link whose visible text is the bare id (`AC-7`). The `href` is `#AC-7` on a single-file grid and `#<area-slug>-AC-7` on a combined grid. An edge case that constrains the Errors contract shows the text `Errors`. An acceptance criterion, or an edge case that names no acceptance criterion and does not constrain Errors, shows an em dash (`—`).
 
-The test cell is the repo-relative test path, then a line break, then the test title that cites the id. A row is covered only when the spec lists that file in its test paths or its Test mapping line (`- AC-1 → tests/path/to/file.test.ts`) and the title or an adjacent comment contains the id as a whole token. A comment immediately above a test applies to that test. An id in a describe or group title applies to every test inside it. For a non-JS framework, use the test function name. `AC-1` does not match `AC-10` or `AC-11`. Show the test title, never the comment. When several tests cite one id, put each title on its own line. When they sit in different files, finish one file (path, then its titles) before the next. Insert `<wbr>` after each `/` and once immediately before the extension, so the path wraps only at those points. A trailing `.test.*` or `.spec.*` is the extension (`tests/<wbr>AppRouter<wbr>.test.ts`). Otherwise break before the last dot. Do not break a word in the middle.
+The test cell is the repo-relative test path, then a line break, then the test title that cites the id. A row's tests are read from every Test mapping line for that id (`- AC-1 → tests/path/to/file.test.ts`). That line is authoritative over the Test path(s) field when they differ. The title or an adjacent comment must contain the id as a whole token. A comment counts as adjacent when it sits directly above the test, or above its decorators or annotations, with no blank line between. A blank line breaks adjacency. An id in a describe or group title applies to every test inside it. For a non-JS framework, use the test function name. `AC-1` does not match `AC-10` or `AC-11`. Show the test title, never the comment. When several tests cite one id, put each title on its own line. When they sit in different files, finish one file (path, then its titles) before the next. Insert `<wbr>` after each `/` and once immediately before the extension, so the path wraps only at those points. A trailing `.test.*` or `.spec.*` is the extension (`tests/<wbr>AppRouter<wbr>.test.ts`). Otherwise break before the last dot. Do not break a word in the middle.
 
 Covered means a test cites the id. Open means none does. When no test cites the id, the test cell is an em dash and the status is Open:
 
@@ -101,7 +101,7 @@ When at least one test cites the id, the status is Covered:
 
 ## Counts and copy
 
-The four summary numbers are the count of acceptance criteria, the count of edge cases, the count of distinct test files that cite at least one row, and Rows shown. Rows shown starts as the total row count. The script updates it when the filter runs.
+The four summary numbers are the count of acceptance criteria, the count of edge cases, the count of distinct test files that cite at least one row, and Rows shown. The Test files count counts each distinct file once, even when several components cite it. Rows shown starts as the total row count. The script updates it when the filter runs.
 
 Keep this copy. Replace only the spec path:
 
@@ -149,7 +149,7 @@ Row markup, one `<tr>` per criterion:
 
 `ROW_ID` is `AC-1` or `EC-1` on a single-file grid, and `<area-slug>-AC-1` on a combined grid. `TARGET_ID` is the row `id` of the acceptance criterion in the same file. The visible link text stays the bare id. A second test file in the same cell repeats the path pattern after the previous file's titles.
 
-When the criterion is tagged `(new)`, `(changed)`, or `(preserved)`, put `<span class="tag">new</span>` (or `changed`, or `preserved`) immediately after the kind span in the Kind cell. Do not add a column or a filter for tags.
+A row's tag is `new`, `changed`, or `preserved` when it is the first item in the parenthesized group after the id (items separated by `; `). The Constrains value is the item starting with `constrains ` in that same group. When the criterion has such a tag, put `<span class="tag">new</span>` (or `changed`, or `preserved`) immediately after the kind span in the Kind cell. Untagged rows get no tag span. Do not add a column or a filter for tags.
 
 The page is one self-contained file. Do not add external CSS, fonts, images, or scripts. Use the shell's styling, including `.status.open`, `.tag`, and `.visually-hidden`. Do not add other rules.
 
@@ -367,7 +367,7 @@ The page is one self-contained file. Do not add external CSS, fonts, images, or 
         font-size: 0.84em;
       }
 
-      .tag {
+      td .tag {
         display: inline-block;
         margin-left: 0.35rem;
         border: 1px solid var(--line);

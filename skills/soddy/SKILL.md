@@ -4,8 +4,8 @@ description: Runs spec-driven, test-first development for a whole project or a s
 license: MIT
 metadata:
   author: lfortin
-  version: "0.10.0"
-  updated: 2026-12-17
+  version: "0.10.1"
+  updated: 2026-12-18
   category: Software Development
   tags: [soddy, sdd, spec-driven, tdd, testing]
 ---
@@ -54,9 +54,9 @@ soddy:
 - [ ] Done: final report posted
 ```
 
-Init run (`mode: init`), when `soddy init` starts a new run because no workflow is active, or because the active run is already `step: Done`. Command mechanics are in [CATALOG.md](CATALOG.md). Characterization tests are in [references/tdd-and-escape-hatches.md](references/tdd-and-escape-hatches.md). There is no Red step and no production-code edit.
+Init run (`mode: init`), when `soddy init` starts a new run because no workflow is active, or because the active run is already `step: Done`. Command mechanics are in [CATALOG.md](CATALOG.md). Characterization tests are in [references/tdd-and-escape-hatches.md](references/tdd-and-escape-hatches.md).
 
-**Init differences.** An init run has no Red step and no Green step, and it never edits production code. Step 3 is Baseline Green with characterization tests. Replace or merge an existing spec per [CATALOG.md](CATALOG.md). When Baseline Green completes, post the same final report as standard Step 4 and set `step: Done`.
+**Init differences.** An init run has no Red step and no Green step, and it never edits production code. Step 3 is Baseline Green with characterization tests. Replace or merge an existing spec per [CATALOG.md](CATALOG.md). When Baseline Green completes, post the same final report as standard Step 4, including uncovered ids when tests were skipped and whether results are unverified, and set `step: Done`.
 
 ```
 soddy:
@@ -70,6 +70,10 @@ soddy:
 - [ ] Step 3 Baseline Green: characterization tests pass against unmodified code
 - [ ] Done: final report posted
 ```
+
+`step` also takes the value `Done` after the last step.
+
+If the code cannot be executed in this environment, label any expected failure or pass (Red, Green, or Baseline Green) as unverified, and say so in the final report.
 
 ### Step 1 — Intake
 
@@ -106,22 +110,22 @@ The spec states scope and non-goals, existing behavior to preserve when modifyin
 
 If that file is getting too big, or it mixes several components, propose organizing specs per component. Do not split until the user agrees. The layout is in [references/spec-template.md](references/spec-template.md). Make the same proposal when a later step would keep growing an already large spec.
 
-Ask the user to confirm the spec. Do not write implementation code until they confirm. A wording-only clarification of a frozen spec: show the user the tightened wording; do not ask them to re-confirm. Any change to the meaning of an AC or EC, an interface or contract, a non-goal, or the locked stack: the user must re-confirm before continuing. Tests for new or changed behavior come in Step 3 and must fail first. Tests for behavior the spec preserves must stay green.
+Ask the user to confirm the spec. Do not write implementation code until they confirm. A wording-only clarification of a frozen spec: show the user the tightened wording; do not ask them to re-confirm. Any change to the meaning of an AC or EC, an interface or contract, a non-goal, or the locked stack, including adding a new AC or EC in Step 3 or Step 4: the user must re-confirm before continuing. Tests for new or changed behavior come in Step 3 and must fail first. Tests for behavior the spec preserves must stay green.
 
 ### Step 3 — Red
 
-Write tests in the locked test library and project tooling. Map each acceptance criterion and each edge case to concrete assertions. If writing a test exposes an ambiguity, update the spec before adding the assertion, and tell the user what changed.
+Write tests in the locked test library and project tooling. Map each acceptance criterion and each edge case to concrete assertions. If writing a test exposes an ambiguity, update the spec before adding the assertion, and tell the user what changed. A change in meaning needs re-confirmation as in Step 2.
 
 On a new component, the new tests must fail first. When modifying existing code, preserved-behavior tests stay green, and tests for new or changed `AC-*` and edge cases fail first. If a preserved-behavior test fails before implementation, stop, flag the broken baseline, and do not start Step 4 ([references/tdd-and-escape-hatches.md](references/tdd-and-escape-hatches.md)). If a new test already passes, the requirement may already be met, or the assertion is too loose: note the existing coverage in the spec, or tighten the test until the missing behavior fails.
 
-Run the tests. This is the Red-results gate: the user confirms each expected failure is the one the spec predicts before Green. Skip this gate only if the user already said to continue through red and green. A standard run has three confirmation gates: spec freeze, these Red results, then Green. The split for an existing codebase is in [references/tdd-and-escape-hatches.md](references/tdd-and-escape-hatches.md).
+Run the tests. This is the Red-results gate: the user confirms each expected failure is the one the spec predicts before Green. Skip this gate only if the user already said to continue through red and green. A standard run has two confirmation gates before implementation: spec freeze, then these Red results. The split for an existing codebase is in [references/tdd-and-escape-hatches.md](references/tdd-and-escape-hatches.md).
 
 ### Step 4 — Green
 
 Implement the minimal code that satisfies the spec and makes the tests pass. Also satisfy the project's existing linters and typecheckers. Do not add behavior the spec does not ask for.
 
-If implementation reveals a real edge case the spec missed, update the spec, add or adjust the failing test, then make it pass. Keep the workflow active for that follow-up.
+If implementation reveals a real edge case the spec missed, update the spec. A change in meaning needs re-confirmation as in Step 2. Adding a new AC or EC always counts as a change in meaning. Add or adjust the failing test, then make it pass. Keep the workflow active for that follow-up.
 
-When Step 4 completes, post a short final report: tests run, AC/EC ids covered, open assumptions, and anything skipped. Set `step: Done`. The workflow stays `active` but idle.
+When Step 4 completes, post a short final report: tests run, AC/EC ids covered, open assumptions, anything skipped, uncovered ids when tests were skipped, and whether results are unverified. Set `step: Done`. The workflow stays `active` but idle.
 
-**Lifecycle.** Answer an unrelated question during an active workflow without advancing the step. A new user request while `step: Done` starts a fresh checklist at `step: 1 Intake`. If the code cannot be executed in this environment, label expected failures or passes as unverified. Do not imply they were observed.
+**Lifecycle.** Answer an unrelated question during an active workflow without advancing the step. At `step: Done`, a request to change the component that was just built amends its existing spec and re-enters at Step 2 (spec freeze), keeping the same mode. A request about a different component or project starts a fresh run at Step 1. An explicit `soddy init` at Done always starts a new init run.
