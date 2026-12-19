@@ -71,7 +71,7 @@ Kind text is `Acceptance` or `Edge`. `data-kind` is `ac` or `ec`. On a single-fi
 
 ## Areas
 
-`data-area` is the slug of the area label: lowercase; replace each run of non-alphanumeric characters with a single `-`; trim leading and trailing `-`. `Home` is `home`. `App Router` is `app-router`. If the slug is empty, use the slug of the file's basename. If two areas slug the same, suffix the later ones `-2`, `-3`, in order. When a suffixed slug (for example `home-2`) would collide with another area's slug, keep suffixing (`home-2-2`) until unique.
+`data-area` is the slug of the area label, using the slug rule in [CATALOG.md](../CATALOG.md). `Home` is `home`. `App Router` is `app-router`. `AppRouter` is `app-router`. If the slug is empty, use the slug of the file's basename. If two areas slug the same, suffix the later ones `-2`, `-3`, in order. When a suffixed slug (for example `home-2`) would collide with another area's slug, keep suffixing (`home-2-2`) until unique.
 
 A single-component spec has one area, its H1. If that file has no H1, the area label is the basename without the extension.
 

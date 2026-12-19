@@ -3,7 +3,7 @@
 Copy this skeleton into the spec file. Fill every section. Delete a placeholder only after replacing it with a locked fact or a named assumption. For a new project or component, Existing behavior to preserve is the sentinel "New. No existing behavior."
 
 - Whole project: `SPEC.md` at the project root, unless intake locked another path.
-- Single component: `docs/<target>-spec.md`, unless intake locked another path. `<target>` follows the slug rule in [CATALOG.md](../CATALOG.md).
+- Single component: `docs/<target>-spec.md`, unless intake locked another path. `<target>` follows the slug rule in [CATALOG.md](../CATALOG.md); for example, `isLeapYear` becomes `is-leap-year`.
 
 ## When the spec gets too big
 
@@ -50,6 +50,8 @@ Record an assumption explicitly when the question budget ended before this was a
 - Lint and types: <linter, formatter, typechecker, or "none in this project">
 - Spec path: <path of this file>
 - Test path(s): <where the new tests go>
+- Scaffolding: <config files and dev dependencies this work adds, or "none">
+- Ambient state: <how time, randomness, environment, or the filesystem are faked or injected in tests, or "none">
 
 ## Interfaces and contracts
 

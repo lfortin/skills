@@ -14,7 +14,7 @@ Exit only when the user runs `soddy quit` or `soddy exit` (see [CATALOG.md](../C
 
 Default budget: **5** questions. The user sets another positive count or `unlimited` with `soddy question <n|unlimited>` or `soddy question budget <n|unlimited>` (see [CATALOG.md](../CATALOG.md)).
 
-Count a question only when you ask the user for something you could not already read from the prompt or the existing project and component files. Discovering the test runner in `package.json`, or the component path from an open file, costs nothing.
+Count a question only when you ask the user for something you could not already read from the prompt or the existing project and component files. Discovering the test runner in `package.json`, or the component path from an open file, costs nothing. A question counts when you ask it, whether or not the user answers it directly. A reply that redirects the scope does not un-count it.
 
 These never count: the spec-confirmation ask, the Red-results confirmation, the required replace/merge question in `soddy init`, a Step 3 clarification that tightens the spec, and a soddy command. The replace/merge question is the one question that must be asked even when the budget is spent.
 
@@ -50,6 +50,8 @@ If the user says to skip tests or to deviate from the workflow, comply. Record t
 
 Before a test is worth writing, the expectation must be concrete: given this input or action, this output, error, or state. If you cannot say what the assertion would check, the acceptance criterion is still vague. Tighten that criterion in the spec, then write the test.
 
+Behavior that reads the clock, randomness, the environment, or the filesystem is tested by faking or injecting that dependency. Tests never depend on real ambient state. The spec names the mechanism under Ambient state.
+
 Map coverage like this:
 
 - Each new or changed `AC-n` has at least one assertion that fails until the behavior exists. An `AC-n` the spec preserves stays green; see "Red on an existing codebase" below.
@@ -59,9 +61,10 @@ Map coverage like this:
 Red:
 
 1. Add the failing tests.
-2. If a test forces a decision the spec does not make, stop and update the spec. Whenever the spec changes the meaning of an AC or EC, an interface or contract, a non-goal, or the locked stack (including adding a new AC or EC in Step 3 or Step 4), the user must re-confirm before continuing. Wording-only clarifications: show the user, no re-confirmation.
-3. Run the tests. A valid Red failure is an assertion failure or a missing-symbol error from the code under test, not a config, import, syntax, or runner error. On a new component, confirm each new test fails because the behavior is absent. When modifying existing code, follow "Red on an existing codebase" below.
-4. Tell the user what failed and why that failure is the one the spec predicts. This is the Red-results gate. Wait for that confirmation before implementing. Skip the gate only if they already said to continue through red and green without another stop.
+2. If the code under test does not exist yet, add a stub so imports resolve. The stub contains no logic. It throws a plain `Error("not implemented")`, never returns a value, and never throws an error class or message that a test expects. A stub that returns a value can make tests pass by accident, and an accidental pass is not Red. Name the stub in the Red report.
+3. If a test forces a decision the spec does not make, stop and update the spec. Whenever the spec changes the meaning of an AC or EC, an interface or contract, a non-goal, or the locked stack (including adding a new AC or EC in Step 3 or Step 4), the user must re-confirm before continuing. Wording-only clarifications: show the user, no re-confirmation.
+4. Run the tests. A valid Red failure is an assertion failure, a missing-symbol error, or the stub's "not implemented" error from the code under test, not a config, import, syntax, or runner error. On a new component, confirm each new test fails because the behavior is absent. When modifying existing code, follow "Red on an existing codebase" below.
+5. Tell the user what failed and why that failure is the one the spec predicts. This is the Red-results gate. Wait for that confirmation before implementing. Skip the gate only if they already said to continue through red and green without another stop.
 
 ## Red on an existing codebase
 
@@ -80,7 +83,7 @@ Move to Step 4 only when every preserved-behavior test is green and every test f
 
 Green:
 
-1. Write the smallest code that makes those tests pass.
+1. Replace any stub with the smallest code that makes those tests pass.
 2. Run the tests, and the project's linters and typecheckers when the project has them.
 3. Do not add features, refactors, or files the spec does not require.
 4. If a real edge case shows up while implementing, add it to the spec as a new `EC-n` (and an `AC-n` if it is a new requirement). Whenever the spec changes the meaning of an AC or EC, an interface or contract, a non-goal, or the locked stack (including adding a new AC or EC in Step 3 or Step 4), the user must re-confirm before continuing. Wording-only clarifications: show the user, no re-confirmation. Then add the failing assertion and make it pass.

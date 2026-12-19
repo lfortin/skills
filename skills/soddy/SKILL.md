@@ -4,8 +4,8 @@ description: Runs spec-driven, test-first development for a whole project or a s
 license: MIT
 metadata:
   author: lfortin
-  version: "0.10.1"
-  updated: 2026-12-18
+  version: "0.10.2"
+  updated: 2026-12-19
   category: Software Development
   tags: [soddy, sdd, spec-driven, tdd, testing]
 ---
@@ -77,9 +77,9 @@ If the code cannot be executed in this environment, label any expected failure o
 
 ### Step 1 — Intake
 
-Inspect the prompt and the existing project or component files before asking anything. Do not re-ask a choice that is already in the prompt, the repo, or the component under change.
+Inspect the prompt and the existing project or component files before asking anything. Do not re-ask a choice that is already in the prompt, the repo, or the component under change. An empty or missing project counts as inspected: everything the prompt does not state is unknown.
 
-Track a question budget. Default is `5`. The user changes it with `soddy question <n|unlimited>` or `soddy question budget <n|unlimited>`. Count only an intake question that asks for something you could not already read. Facts you read from the repo do not count. The spec-confirmation ask, the Red-results confirmation, the required replace/merge question in `soddy init`, a Step 3 clarification that tightens the spec, and a soddy command do not count. The priority list below is canonical.
+Track a question budget. Default is `5`. The user changes it with `soddy question <n|unlimited>` or `soddy question budget <n|unlimited>`. Count only an intake question that asks for something you could not already read. Facts you read from the repo do not count. For what counts when a question is asked or redirected, see [references/tdd-and-escape-hatches.md](references/tdd-and-escape-hatches.md). The spec-confirmation ask, the Red-results confirmation, the required replace/merge question in `soddy init`, a Step 3 clarification that tightens the spec, and a soddy command do not count. The priority list below is canonical.
 
 Ask one focused question at a time, in this order, skipping any item already known:
 
@@ -87,11 +87,13 @@ Ask one focused question at a time, in this order, skipping any item already kno
    - **New project or new component:** whole-project vs single-component scope, deliverables, and non-goals.
    - **Modifying existing code, or `soddy init`:** existing behavior that must be preserved, the intended change or baseline scope, and non-goals.
 2. Tech stack and runtime.
-3. Test library and tooling.
+3. Test library and tooling: runner, assertion style, linter, and typechecker.
 4. Target paths for the spec file and the test files. Set those defaults from the locked runner, assertion style, and project conventions. Do not pick paths in isolation.
 5. Only a detail required to write a concrete, unambiguous test assertion, and only while the budget remains or the budget is `unlimited`. Do not spend a question on a soft preference or an open design question. Record it as a named, reversible assumption.
 
 For a single function, route, CLI command, or similar public boundary, ask the public interface or signature before a later item when you need it to write a concrete acceptance criterion. Still one question, still inside the budget.
+
+Offer a recommended default as the first option of every question, so the user can accept it in one word. An answer that settles several priority items marks all of them known. When the locked runtime needs a minimum version for the chosen mode, verify the installed version if code can run here, or record the minimum as an assumption.
 
 In `soddy init`, if a relevant spec already exists, the replace-or-merge question is required (see [CATALOG.md](CATALOG.md)) and is outside the budget.
 
@@ -106,11 +108,15 @@ Write the Markdown spec from [references/spec-template.md](references/spec-templ
 - Whole project: `SPEC.md` at the project root, unless Step 1 locked another path.
 - Single component: `docs/<target>-spec.md`, unless Step 1 locked another path.
 
+The spec also lists any scaffolding (config files and dev dependencies) needed to run and typecheck the tests, per [references/spec-template.md](references/spec-template.md).
+
 The spec states scope and non-goals, existing behavior to preserve when modifying, the locked stack and tooling, interfaces and contracts, numbered acceptance criteria (`AC-1`, `AC-2`, …), and edge cases with error handling.
 
 If that file is getting too big, or it mixes several components, propose organizing specs per component. Do not split until the user agrees. The layout is in [references/spec-template.md](references/spec-template.md). Make the same proposal when a later step would keep growing an already large spec.
 
-Ask the user to confirm the spec. Do not write implementation code until they confirm. A wording-only clarification of a frozen spec: show the user the tightened wording; do not ask them to re-confirm. Any change to the meaning of an AC or EC, an interface or contract, a non-goal, or the locked stack, including adding a new AC or EC in Step 3 or Step 4: the user must re-confirm before continuing. Tests for new or changed behavior come in Step 3 and must fail first. Tests for behavior the spec preserves must stay green.
+Ask the user to confirm the spec. Do not write implementation code until they confirm. When asking for confirmation, name up to three assumptions that most change behavior, one line each (if any).
+
+A wording-only clarification of a frozen spec: show the user the tightened wording; do not ask them to re-confirm. Any change to the meaning of an AC or EC, an interface or contract, a non-goal, or the locked stack, including adding a new AC or EC in Step 3 or Step 4: the user must re-confirm before continuing. Tests for new or changed behavior come in Step 3 and must fail first. Tests for behavior the spec preserves must stay green.
 
 ### Step 3 — Red
 
@@ -120,9 +126,11 @@ On a new component, the new tests must fail first. When modifying existing code,
 
 Run the tests. This is the Red-results gate: the user confirms each expected failure is the one the spec predicts before Green. Skip this gate only if the user already said to continue through red and green. A standard run has two confirmation gates before implementation: spec freeze, then these Red results. The split for an existing codebase is in [references/tdd-and-escape-hatches.md](references/tdd-and-escape-hatches.md).
 
+Create only the scaffolding the spec lists. If the code under test must exist for imports to resolve, add a stub as described in [references/tdd-and-escape-hatches.md](references/tdd-and-escape-hatches.md).
+
 ### Step 4 — Green
 
-Implement the minimal code that satisfies the spec and makes the tests pass. Also satisfy the project's existing linters and typecheckers. Do not add behavior the spec does not ask for.
+Implement the minimal code that satisfies the spec and makes the tests pass. Also satisfy the project's existing linters and typecheckers. Do not add behavior the spec does not ask for. Replace any Red stub. Scaffolding the spec lists is allowed. Add nothing else.
 
 If implementation reveals a real edge case the spec missed, update the spec. A change in meaning needs re-confirmation as in Step 2. Adding a new AC or EC always counts as a change in meaning. Add or adjust the failing test, then make it pass. Keep the workflow active for that follow-up.
 
